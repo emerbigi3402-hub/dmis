@@ -41,6 +41,7 @@ label,.lb{display:block;font-weight:600;font-size:17px;line-height:1.4;margin-bo
 .total{margin-top:12px;font-weight:700;color:#80601a}.total:empty{display:none}
 .msg{color:var(--red);font-weight:700;margin:10px 0;text-align:center}.msg:empty{display:none}.good{color:#1c6b43}
 .warn{background:#fdeeea;border-left:4px solid var(--red);padding:10px 14px;border-radius:6px}
+.st{white-space:nowrap;font-weight:700;color:#1c6b43}.st.x{color:var(--red)}
 .item{border-bottom:1px solid #eadfbe;padding:12px 0}.item .btn{min-height:46px;margin-top:8px}
 small{color:var(--soft);font-size:15px;font-weight:400}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -149,6 +150,7 @@ const STEPS=[
  num('eweight','ก่อนและหลังฟอก','น้ำหนักหลังฟอก','น้ำหนักหลังฟอกเท่าไร','กก.',2,300,2),
  bp('esbp','edbp','ความดันหลังฟอก','ความดันหลังฟอกเท่าไร'),
  num('ktv_hb','ผลเลือดและ Kt/V','Hb','ฮีโมโกลบินเท่าไร','g/dL',1,17.99,2),
+ num('epo_hct','ผลเลือดและ Kt/V','Hct','','%',1,99.9,1),
  num('ktv_height','ผลเลือดและ Kt/V','ส่วนสูง','ส่วนสูงเท่าไร','ซม.',30,230,0),
  num('ktv_serum_creatinine','ผลเลือดและ Kt/V','Serum Creatinine','ครีเอตินินเท่าไร','mg/dL',.1,50,2),
  num('ktv_serum_albumin','ผลเลือดและ Kt/V','Serum Albumin','อัลบูมินเท่าไร','g/dL',.5,8,2),
@@ -307,9 +309,9 @@ async function send(){
 }
 async function list(){
   app.innerHTML=tabs(1)+'<section class="panel">กำลังโหลด…</section>';bindTabs();
-  let rows,bad;try{rows=(await api({action:'list'})).rows}catch(e){bad=e.message}
+  let rows,ended=[],bad;try{const j=await api({action:'list'});rows=j.rows;ended=j.ended||[]}catch(e){bad=e.message}
   if(!app.querySelector('#tL').classList.contains('on'))return;
-  app.innerHTML=tabs(1)+`<section class="panel"><h2>รายการที่รอลง DMIS</h2>${bad?`<div class="msg">${esc(bad)}</div>`:rows.length?rows.map((r,i)=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b><br><small>บัตรลงท้าย ${esc(r.pid.slice(-4))}, ${esc(r.sdate)} เวลา ${esc(r.stime)} ถึง ${esc(r.etime)}</small><div class="row"><button class="btn alt" data-e="${i}">ดูและแก้ไข</button><button class="btn alt" data-x="${i}">ยกเลิก</button></div></div>`).join(''):'<p>ไม่มีรายการรอ</p>'}<div class="msg" id="err" role="alert"></div></section>`;
+  app.innerHTML=tabs(1)+`<section class="panel"><h2>รายการที่รอลง DMIS</h2>${bad?`<div class="msg">${esc(bad)}</div>`:rows.length?rows.map((r,i)=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b><br><small>บัตรลงท้าย ${esc(r.pid.slice(-4))}, ${esc(r.sdate)} เวลา ${esc(r.stime)} ถึง ${esc(r.etime)}</small><div class="row"><button class="btn alt" data-e="${i}">ดูและแก้ไข</button><button class="btn alt" data-x="${i}">ยกเลิก</button></div></div>`).join(''):'<p>ไม่มีรายการรอ</p>'}<div class="msg" id="err" role="alert"></div></section>${bad?'':`<section class="panel"><h2>จบแล้วใน 7 วัน</h2>${ended.length?ended.map(r=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b> <span class="st ${r.status==='ยกเลิก'?'x':''}">${esc(r.status)}</span><br><small>บัตรลงท้าย ${esc(r.pid4)}, ฟอก ${esc(r.sdate)} เวลา ${esc(r.stime)}<br>ปรับสถานะ ${esc(r.at.slice(8,10)+'/'+r.at.slice(5,7)+'/'+(+r.at.slice(0,4)+543)+' เวลา '+r.at.slice(11,16))}</small></div>`).join(''):'<p>ยังไม่มีรายการ</p>'}</section>`}`;
   bindTabs();
   app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{R=Object.assign({},rows[b.dataset.e]);R.epo_use=R.epo_productid?'Y':'N';form();scrollTo(0,0)});
   app.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{
