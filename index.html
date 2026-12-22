@@ -1,1 +1,366 @@
 
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DMIS Voice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Taviraj:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fbf6e9;--paper:#fffdf6;--green:#1f4d3a;--deep:#14362a;--gold:#c9a24b;--pale:#ecdcae;--ink:#23392f;--soft:#5b6b62;--red:#a3261d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);background-image:radial-gradient(#c9a24b2b 1.2px,transparent 1.4px);background-size:26px 26px;color:var(--ink);font:400 18px/1.6 Sarabun,"Leelawadee UI",sans-serif;min-height:100vh}
+h1,h2,.q{font-family:Taviraj,Sarabun,serif;line-height:1.45;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.nw{white-space:nowrap}
+.top{background:linear-gradient(160deg,var(--green),var(--deep));color:var(--cream);text-align:center;padding:22px 16px 20px;border-bottom:4px double var(--gold)}
+.top h1{font-size:30px;color:#f3dfa4}
+.top p{margin:2px 0 0;font-size:16px}
+.wrap{max-width:620px;margin:0 auto;padding:18px 14px 40px}
+.panel{position:relative;background:var(--paper);border:1px solid var(--gold);border-radius:6px;padding:26px 20px;margin-bottom:16px;box-shadow:0 4px 18px #1f4d3a1a}
+.panel:before,.panel:after{content:"";position:absolute;width:26px;height:26px;border:3px solid var(--gold);pointer-events:none}
+.panel:before{left:6px;top:6px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.panel:after{right:6px;bottom:6px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.btn{display:block;width:100%;min-height:54px;padding:11px 16px;border-radius:10px;border:1.5px solid var(--green);background:var(--green);color:#fff;font-weight:700;margin-top:12px}
+.btn.alt{background:var(--paper);color:var(--green)}
+.btn.gold{background:var(--pale);border-color:var(--gold);color:var(--deep)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row .btn{flex:1;padding:11px 6px}
+.sec{color:#80601a;font-weight:700;font-size:16px}
+.q{font-size:26px;color:var(--green);margin:2px 0 14px;text-wrap:balance}
+.bar{height:7px;background:#e6dcc0;border-radius:9px;overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.in{width:100%;min-height:62px;font-size:28px;text-align:center;border:2px solid var(--gold);border-radius:10px;background:#fff;padding:6px 10px}
+.opts{display:grid;gap:9px}.opts.two{grid-template-columns:1fr 1fr}
+.opt{min-height:54px;border:1.5px solid var(--gold);border-radius:10px;background:#fff;padding:9px 12px;font-weight:600;text-align:center}
+.opt.on{background:var(--green);color:#fff;border-color:var(--green)}
+.mic{display:flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;border:4px double #f3dfa4;background:var(--green);margin:20px auto 6px;color:#fff}
+.mic svg{width:40px;height:40px}
+.mic.live{background:var(--red);animation:p 1.2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 #a3261d88}100%{box-shadow:0 0 0 22px #a3261d00}}
+.hear{text-align:center;min-height:29px;color:var(--soft);font-size:17px}
+.msg{color:var(--red);font-weight:700;margin-top:10px;text-align:center}
+.good{color:#1c6b43}
+.sum{width:100%;border-collapse:collapse;font-size:17px}.sum td{padding:0;border-bottom:1px solid #eadfbe}
+.sum button{display:flex;justify-content:space-between;gap:14px;width:100%;background:none;border:0;padding:10px 2px;text-align:left}
+.sum b{text-align:right}.sum .none{color:#8a7a55;font-weight:400}
+.warn{background:#fdeeea;border-left:4px solid var(--red);padding:10px 14px;border-radius:6px;margin:12px 0}.warn div+div{margin-top:4px}
+.item{border-bottom:1px solid #eadfbe;padding:12px 0}.item .btn{min-height:46px;margin-top:8px}
+.tog{display:flex;align-items:center;gap:12px;margin-top:16px;font-weight:600}.tog input{width:24px;height:24px;accent-color:var(--green)}
+small{color:var(--soft);font-size:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><h1>DMIS Voice</h1><p>ลงข้อมูลฟอกไตด้วยเสียง</p></header>
+<div class="wrap" id="app"></div>
+<script>
+'use strict';
+const API='https://script.google.com/macros/s/AKfycbybcNwajr7X7sgh2SEeX-dnKnEZnuY4V_kocvuNTAc44qZ5GN3D7krnSy3HrJ5i70tRtQ/exec';
+
+/* ================= แปลงคำพูดเป็นค่า ================= */
+const DG={'ศูนย์':0,'หนึ่ง':1,'เอ็ด':1,'สอง':2,'ยี่':2,'สาม':3,'สี่':4,'ห้า':5,'หก':6,'เจ็ด':7,'แปด':8,'เก้า':9},UN={'สิบ':10,'ร้อย':100,'พัน':1000};
+const WD=Object.keys(DG).concat(Object.keys(UN)).join('|');
+function run2num(run){
+  const t=run.match(new RegExp(WD,'g'));
+  if(!t.some(x=>x in UN))return t.map(x=>DG[x]).join('');
+  let sum=0,cur=-1;
+  t.forEach(x=>{if(x in DG)cur=DG[x];else{sum+=(cur<0?1:cur)*UN[x];cur=-1}});
+  return String(sum+(cur<0?0:cur));
+}
+function norm(s){
+  return String(s).toLowerCase().replace(/[๐-๙]/g,d=>'๐๑๒๓๔๕๖๗๘๙'.indexOf(d))
+    .replace(new RegExp('(?:'+WD+')+','g'),run2num)
+    .replace(/(\d)\s*(?:จุด|point)\s*(\d)/g,'$1.$2').replace(/,(?=\d{3}\b)/g,'').trim();
+}
+function toNum(s){
+  const t=norm(s),m=t.match(/\d+(?:\.\d+)?/);
+  if(!m)return null;
+  return /ครึ่ง/.test(t)&&!m[0].includes('.')?m[0]+'.5':m[0];
+}
+function toPid(s){return norm(s).replace(/\D/g,'')}
+const p2=n=>String(n).padStart(2,'0');
+function toTime(s){
+  let t=norm(s),h=null,m=0,x;
+  if((x=t.match(/^(\d{1,2})\s*[:.]\s*(\d{1,2})(?:\s*(?:น\.?|นาที|นาฬิกา))?$/))||(x=t.match(/^(\d{1,2})\s+(\d{2})$/))||(x=t.match(/^(\d{1,2})(\d{2})(?:\s*น\.?)?$/))){h=+x[1];m=+x[2]}
+  else{
+    let rest=t;const cut=r=>{const k=rest.match(r);if(k)rest=rest.replace(k[0],' ');return k};
+    if(cut(/เที่ยงคืน/))h=0;
+    else if(cut(/เที่ยง/))h=12;
+    else if(x=cut(/ตี\s*(\d{1,2})/))h=+x[1];
+    else if(x=cut(/(\d)\s*ทุ่ม/))h=+x[1]+18;
+    else if(cut(/ทุ่ม/))h=19;
+    else if(x=cut(/บ่าย\s*(\d)\s*(?:โมง)?/))h=+x[1]+12;
+    else if(cut(/บ่าย\s*โมง/))h=13;
+    else if(x=cut(/(\d{1,2})\s*โมง/)){h=+x[1];if(h<12&&!/เช้า/.test(t)&&(h<=5||/เย็น/.test(t)))h+=12}
+    else if(x=cut(/(\d{1,2})\s*[:.]\s*(\d{2})/)){h=+x[1];m=+x[2];rest=''}
+    else if(x=cut(/(\d{1,2})\s*(?:นาฬิกา|น\.?)/))h=+x[1];
+    else if(x=t.match(/^(\d{1,2})$/)){h=+x[1];rest=''}
+    if(h===null)return null;
+    if(/ครึ่ง/.test(rest))m=30;else if(x=rest.match(/\d{1,2}/))m=+x[0];
+  }
+  return h>23||m>59?null:p2(h)+':'+p2(m);
+}
+const MO=['มกรา','กุมภา','มีนา','เมษา','พฤษภา','มิถุนา','กรกฎา','สิงหา','กันยา','ตุลา','พฤศจิกา','ธันวา'],MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function today(add){const d=new Date(Date.now()+7*36e5+(add||0)*864e5);return p2(d.getUTCDate())+'/'+p2(d.getUTCMonth()+1)+'/'+(d.getUTCFullYear()+543)}
+function dkey(s){return s.slice(6)+s.slice(3,5)+s.slice(0,2)}
+function nextDay(s){const d=new Date(Date.UTC(+s.slice(6)-543,+s.slice(3,5)-1,+s.slice(0,2)+1));return p2(d.getUTCDate())+'/'+p2(d.getUTCMonth()+1)+'/'+(d.getUTCFullYear()+543)}
+function toDate(s){
+  const t=norm(s);let d,m,y,x;
+  if(/เมื่อวานซืน/.test(t))return today(-2);
+  if(/เมื่อวาน/.test(t))return today(-1);
+  if(/วันนี้/.test(t))return today();
+  if(x=t.match(/(\d{1,2})\s*[\/\-. ]\s*(\d{1,2})\s*[\/\-. ]\s*(\d{4}|\d{2})/)){d=+x[1];m=+x[2];y=+x[3]}
+  else if(x=t.match(/^(\d{2})(\d{2})(\d{4})$/)){d=+x[1];m=+x[2];y=+x[3]}
+  else{
+    m=MO.findIndex(k=>t.includes(k));if(m<0)m=MS.findIndex(k=>t.includes(k));m++;
+    x=t.match(/\d+/g)||[];d=+x[0];y=+x[1]||+today().slice(6);
+  }
+  if(!d||!m)return null;
+  if(y<100)y+=2500;if(y<2400)y+=543;
+  const c=new Date(Date.UTC(y-543,m-1,d));
+  return c.getUTCMonth()===m-1&&c.getUTCDate()===d?p2(d)+'/'+p2(m)+'/'+y:null;
+}
+function pidOk(p){if(!/^\d{13}$/.test(p))return false;let s=0;for(let i=0;i<12;i++)s+=+p[i]*(13-i);return (11-s%11)%10===+p[12]}
+function pickOpt(s,opts){
+  const t=String(s).toLowerCase().replace(/[\s.\-]/g,'');let best=null,len=0;
+  opts.forEach(o=>[o.l].concat(o.w||[]).forEach(w=>{w=w.toLowerCase().replace(/[\s.\-]/g,'');if(w&&t.includes(w)&&w.length>len){len=w.length;best=o}}));
+  return best;
+}
+function mins(r){if(!r.stime||!r.etime)return null;const f=t=>+t.slice(0,2)*60+ +t.slice(3);let d=f(r.etime)-f(r.stime);return d<=0?d+1440:d}
+
+/* ================= คำถาม ================= */
+const EPO='BINOCRIT|ไบโนคริต,BIOYETIN|ไบโอเยติน,EPIAO|อีเปียว,EPOETIN|อีโปอิติน,EPOKINE|อีโปไคน์,EPORON|อีโปรอน,EPOSIS|อีโปซิส,EPREX|อีเพร็กซ์|เอเพร็กซ์,ERITINE|อีริทีน,ERITROGEN|อีริโทรเจน,ERITROMAX|อีริโทรแมกซ์,ESPOGEN|เอสโปเจน,HEMA-PLUS|ฮีมาพลัส|ฮีม่าพลัส|เฮมาพลัส,HEMAPO|ฮีมาโป,HEMAX|ฮีแมกซ์|ฮีแม็กซ์,HYPERCRIT|ไฮเปอร์คริต,RECORMON|รีคอร์มอน,RENOGEN|รีโนเจน'
+  .split(',').map((x,i)=>{const a=x.split('|');return{v:'EPOUC0000'+(101+i),l:a[0],w:a.slice(1)}});
+const num=(k,sec,l,q,unit,lo,hi,dec)=>({k,sec,l,q,unit,lo,hi,dec,t:'num'});
+const bp=(a,b,l,q)=>({k:a,k2:b,sec:'ก่อนและหลังฟอก',l,q,t:'bp',unit:'mmHg'});
+const ch=(k,sec,l,q,opts,x)=>Object.assign({k,sec,l,q,opts,t:'ch'},x);
+const ipd=r=>r.patient==='IPD';
+const STEPS=[
+ {k:'pid',sec:'ผู้ป่วย',l:'เลขบัตรประชาชน',q:'เลขบัตรประชาชน 13 หลัก',t:'pid',req:1},
+ {k:'hn',sec:'ผู้ป่วย',l:'HN',q:'HN อะไรคะ',t:'code'},
+ {k:'sdate',sec:'วันและเวลา',l:'วันที่ฟอก',q:'ฟอกวันที่เท่าไร',t:'date',req:1},
+ {k:'stime',sec:'วันและเวลา',l:'เวลาเริ่ม',q:'เริ่มฟอกกี่โมง',t:'time',req:1},
+ {k:'etime',sec:'วันและเวลา',l:'เวลาสิ้นสุด',q:'ฟอกเสร็จกี่โมง',t:'time',req:1},
+ ch('remark_hour','วันและเวลา','เหตุผลที่ฟอกน้อยกว่า 4 ชั่วโมง','ฟอกไม่ถึง 4 ชั่วโมง เพราะอะไรคะ',[
+  {v:'HDLESS000',l:'สัปดาห์แรกของการฟอก',w:['สัปดาห์แรก','ครั้งแรก']},{v:'HDLESS001',l:'เส้นเลือดมีปัญหา ใช้งานไม่ได้',w:['เส้นเลือด','เส้นมีปัญหา']},
+  {v:'HDLESS002',l:'ความดันโลหิตต่ำ',w:['ความดันต่ำ','ความดันตก']},{v:'HDLESS003',l:'ชัก หรือความรู้สึกตัวเปลี่ยน',w:['ชัก','ซึม','หมดสติ']},
+  {v:'HDLESS004',l:'ไข้สูงและหนาวสั่น',w:['ไข้','หนาวสั่น']},{v:'HDLESS005',l:'เจ็บป่วยรุนแรง เช่น ปวดท้อง เจ็บหน้าอก',w:['ปวดท้อง','หน้าอก','เจ็บป่วยรุนแรง']},
+  {v:'HDLESS006',l:'ต้องผ่าตัดเปลี่ยนไต',w:['เปลี่ยนไต']},{v:'HDLESS007',l:'ต้องรักษาเป็นผู้ป่วยใน หรือ ICU',w:['ผู้ป่วยใน','ไอซียู','icu']},
+  {v:'HDLESS010',l:'ผู้ป่วยเด็ก หรือน้ำหนักน้อย',w:['เด็ก','น้ำหนักน้อย']},{v:'HDLESS011',l:'สถานการณ์ไม่ปกติ หรือภัยพิบัติ',w:['ภัยพิบัติ','น้ำท่วม']},
+  {v:'HDLESS008',l:'อื่นๆ ไม่เบิก',w:['ไม่เบิก','อื่น']}],{req:1,when:r=>{const m=mins(r);return m!==null&&m<240}}),
+ num('sweight','ก่อนและหลังฟอก','น้ำหนักก่อนฟอก','น้ำหนักก่อนฟอกเท่าไร','กก.',2,300,2),
+ bp('ssbp','sdbp','ความดันก่อนฟอก','ความดันก่อนฟอกเท่าไร'),
+ num('eweight','ก่อนและหลังฟอก','น้ำหนักหลังฟอก','น้ำหนักหลังฟอกเท่าไร','กก.',2,300,2),
+ bp('esbp','edbp','ความดันหลังฟอก','ความดันหลังฟอกเท่าไร'),
+ num('ktv_hb','ผลเลือดและ Kt/V','Hb','ฮีโมโกลบินเท่าไร','g/dL',1,17.99,2),
+ num('ktv_height','ผลเลือดและ Kt/V','ส่วนสูง','ส่วนสูงเท่าไร','ซม.',30,230,0),
+ num('ktv_serum_creatinine','ผลเลือดและ Kt/V','Serum Creatinine','ครีเอตินินเท่าไร','mg/dL',.1,50,2),
+ num('ktv_serum_albumin','ผลเลือดและ Kt/V','Serum Albumin','อัลบูมินเท่าไร','g/dL',.5,8,2),
+ num('ktv_ultrafiltration','ผลเลือดและ Kt/V','Ultrafiltration','ดึงน้ำกี่ลิตร','ลิตร',0,10,2),
+ num('ktv_pre_dialysis_bun','ผลเลือดและ Kt/V','BUN ก่อนฟอก','BUN ก่อนฟอกเท่าไร','mg/dL',1,300,2),
+ num('ktv_post_dialysis_bun','ผลเลือดและ Kt/V','BUN หลังฟอก','BUN หลังฟอกเท่าไร','mg/dL',1,300,2),
+ ch('membrane_type','ตัวกรองและเส้นฟอก','Membrane type','เมมเบรนชนิดไหน',[
+  {v:'1',l:'unsubcellul',w:['unsub','unsubstituted cellulose','อันซับ']},{v:'2',l:'sub cellul.',w:['substituted cellulose','ซับเซล','ซับเซลลูโลส']},{v:'3',l:'synthetic',w:['ซินเทติก','ซินเธติก','ซินเทติค','สังเคราะห์']}]),
+ ch('dialyzer_type','ตัวกรองและเส้นฟอก','Dialyzer type','ไดอะไลเซอร์ชนิดไหน',[
+  {v:'1',l:'low flux',w:['โลว์ฟลักซ์','โลฟลักซ์','โลว์']},{v:'2',l:'high flux',w:['ไฮฟลักซ์','ไฮฟลัก','ไฮ']},{v:'3',l:'dbl hi flux',w:['double high flux','ดับเบิลไฮฟลักซ์','ดับเบิ้ลไฮฟลักซ์','ดับเบิลไฮ','ดับเบิ้ลไฮ']}]),
+ ch('vascular_access','ตัวกรองและเส้นฟอก','Vascular access','ใช้เส้นฟอกแบบไหน',[
+  {v:'1',l:'shunt',w:['ชันท์','ชั้นท์','ชัน','avf','เอวีเอฟ','ฟิสทูล่า','ฟิสตูล่า']},{v:'2',l:'graft',w:['กราฟต์','กราฟ','avg','เอวีจี']},
+  {v:'3',l:'perm cath',w:['permcath','เพิร์มแคท','เพิร์ม','เปิร์ม']},{v:'4',l:'temp cath',w:['temporary','เทมป์','เทมโพรารี','ดีแอลซี','dlc','ชั่วคราว']}],{two:1}),
+ ch('spec_cond','ตัวกรองและเส้นฟอก','Spec Cond','สภาพการฟอกเป็นแบบไหน',[
+  {v:'C',l:'complete',w:['คอมพลีท','คอมพลีต','ครบ','ปกติ']},{v:'U',l:'unstable',w:['อันสเตเบิล','ไม่คงที่']},{v:'F',l:'hemofiltration',w:['ฮีโมฟิลเตรชัน']},{v:'I',l:'initial',w:['อินิเชียล','เริ่มต้น']}],{two:1}),
+ num('bld_flow_rate','ตัวกรองและเส้นฟอก','Blood flow rate','อัตราการไหลของเลือดเท่าไร','ml/min',20,600,0),
+ ch('new_dialyzer','ตัวกรองและเส้นฟอก','ตัวกรอง','ใช้ตัวกรองใหม่หรือตัวเดิม',[{v:'Y',l:'ตัวกรองใหม่',w:['ใหม่','ใช่']},{v:'N',l:'ตัวกรองเดิม',w:['เดิม','ใช้ซ้ำ','ไม่ใหม่','ไม่ใช่']}],{two:1}),
+ ch('patient','ประเภทการรับบริการ','OPD หรือ IPD','ผู้ป่วยนอกหรือผู้ป่วยใน',[{v:'OPD',l:'OPD',w:['โอพีดี','ผู้ป่วยนอก','นอก']},{v:'IPD',l:'IPD',w:['ไอพีดี','ผู้ป่วยใน','ใน']}],{two:1}),
+ {k:'admit_date',sec:'ประเภทการรับบริการ',l:'Admit Date',q:'แอดมิตวันที่เท่าไร',t:'date',req:1,when:ipd},
+ {k:'an',sec:'ประเภทการรับบริการ',l:'AN',q:'AN อะไรคะ',t:'code',req:1,when:ipd},
+ ch('hd_mode','ประเภทการรับบริการ','HD mode','เป็น Chronic หรือ Acute',[{v:'C',l:'Chronic',w:['โครนิก','โครนิค','เรื้อรัง']},{v:'A',l:'Acute',w:['อะคิวท์','อคิวท์','แอคิวท์','เฉียบพลัน']}],{two:1}),
+ ch('epo_use','ยา EPO','เบิก EPO','เบิกยา EPO ไหมคะ',[{v:'Y',l:'เบิก',w:['ใช่','มี']},{v:'N',l:'ไม่เบิก',w:['ไม่ใช่','ไม่มี','ไม่']}],{two:1,req:1}),
+ ch('epo_productid','ยา EPO','ชื่อยา','ยาอะไรคะ (4,000 iu)',EPO,{two:1,req:1,when:r=>r.epo_use==='Y'}),
+ Object.assign(num('epo_amount','ยา EPO','จำนวน EPO','ใช้กี่ไวอัล','vial',1,8,0),{req:1,when:r=>r.epo_use==='Y'})
+];
+function check(st,raw){ /* คืน {set} หรือ {err} */
+  const s=String(raw).trim();
+  if(!s)return{err:'ยังไม่ได้ใส่ข้อมูล'};
+  if(st.t==='ch'){const o=st.opts.find(o=>o.v===s)||pickOpt(s,st.opts);return o?{set:{[st.k]:o.v}}:{err:'ไม่ตรงกับตัวเลือก ลองพูดใหม่ หรือกดเลือกค่ะ'}}
+  if(st.t==='pid'){const v=toPid(s);return v.length===13?{set:{pid:v}}:{err:'ได้ '+v.length+' หลัก ต้องครบ 13 หลักค่ะ',keep:v}}
+  if(st.t==='code'){const v=norm(s).replace(/ทับ|slash/g,'/').replace(/ขีด/g,'-').replace(/[^\d\/\-a-z]/g,'').toUpperCase();return /\d/.test(v)&&v.length<=20?{set:{[st.k]:v}}:{err:'ไม่ได้ยินเป็นตัวเลขค่ะ'}}
+  if(st.t==='time'){const v=toTime(s);return v?{set:{[st.k]:v}}:{err:'ไม่เข้าใจเวลา ลองพูดเช่น แปดโมงครึ่ง'}}
+  if(st.t==='date'){const v=toDate(s);if(!v)return{err:'ไม่เข้าใจวันที่ ลองพูดเช่น วันนี้'};
+    if(dkey(v)>dkey(today()))return{err:'วันที่ต้องไม่เกินวันนี้ค่ะ'};
+    if(st.k==='admit_date'&&R.sdate&&dkey(v)>dkey(R.sdate))return{err:'Admit Date ต้องไม่หลังวันที่ฟอกค่ะ'};
+    return{set:{[st.k]:v}}}
+  if(st.t==='bp'){const m=norm(s).match(/\d{2,3}/g);if(!m||m.length!==2)return{err:'ต้องมีสองค่า เช่น 130 80'};
+    const a=+m[0],b=+m[1];return a>=40&&a<=300&&b>=20&&b<=200&&a>b?{set:{[st.k]:String(a),[st.k2]:String(b)}}:{err:'ค่าความดัน '+a+'/'+b+' ไม่น่าถูกต้องค่ะ'}}
+  const v=toNum(s);if(v===null)return{err:'ไม่ได้ยินเป็นตัวเลขค่ะ'};
+  if(+v<st.lo||+v>st.hi)return{err:v+' อยู่นอกช่วง '+st.lo+' ถึง '+st.hi+' '+st.unit};
+  const dec=(v.split('.')[1]||'').length;
+  if(dec>st.dec)return{err:st.dec?'ทศนิยมได้ไม่เกิน '+st.dec+' ตำแหน่งค่ะ':'ต้องเป็นจำนวนเต็มค่ะ'};
+  return{set:{[st.k]:v}};
+}
+function label(st,r){
+  const v=r[st.k];if(!v)return'';
+  if(st.t==='ch')return(st.opts.find(o=>o.v===v)||{l:v}).l;
+  if(st.t==='bp')return v+'/'+r[st.k2]+' '+st.unit;
+  if(st.t==='time')return v+' น.';
+  return v+(st.unit?' '+st.unit:'');
+}
+function warnings(r){
+  const w=[],m=mins(r);
+  if(!pidOk(r.pid||''))w.push('เลขบัตรประชาชนไม่ผ่านการตรวจหลักสุดท้าย กรุณาเทียบกับบัตรอีกครั้ง');
+  if(r.stime&&r.etime&&r.etime<=r.stime)w.push('เวลาสิ้นสุดข้ามไปวันที่ '+nextDay(r.sdate));
+  if(m!==null&&m>480)w.push('ฟอกนานเกิน 8 ชั่วโมง กรุณาตรวจเวลา');
+  if(r.sweight&&r.eweight&&+r.eweight>+r.sweight)w.push('น้ำหนักหลังฟอกมากกว่าก่อนฟอก');
+  if(r.sweight&&r.eweight&&Math.abs(r.sweight-r.eweight)>8)w.push('น้ำหนักก่อนและหลังต่างกันเกิน 8 กก.');
+  if(r.ktv_pre_dialysis_bun&&r.ktv_post_dialysis_bun&&+r.ktv_post_dialysis_bun>=+r.ktv_pre_dialysis_bun)w.push('BUN หลังฟอกไม่ลดลงจากก่อนฟอก');
+  if(!r.ktv_hb)w.push('ยังไม่มี Hb'+(r.epo_use==='Y'?' ซึ่ง DMIS บังคับเมื่อเบิก EPO':' ซึ่ง DMIS ทำเครื่องหมายว่าต้องกรอก'));
+  return w;
+}
+
+/* ================= สถานะและการเชื่อมต่อ ================= */
+const app=document.getElementById('app');
+let R={},pos=0,editing=false,talk=true,seen=false;
+const store={get(k,s){try{return(s||localStorage).getItem(k)}catch(e){return null}},set(k,v,s){try{(s||localStorage).setItem(k,v)}catch(e){}},del(k,s){try{(s||localStorage).removeItem(k)}catch(e){}}};
+/* กุญแจมากับลิงก์ส่วนตัว (#k=...) แล้วจำไว้ในเครื่อง ไม่อยู่ในไฟล์นี้ */
+const KEY=(location.hash.match(/k=([0-9a-f]{32})/)||[])[1]||store.get('dmisKey')||'';if(KEY)store.set('dmisKey',KEY);
+const draft=()=>store.set('dmisDraft',JSON.stringify({R,pos}),sessionStorage);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(o){
+  let t;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:KEY},o))});t=await r.text()}
+  catch(e){throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ต หรือการทำให้ใช้งานได้ของ Apps Script')}
+  let j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script ยังไม่พร้อม กรุณาทำให้ใช้งานได้เป็นเวอร์ชันใหม่')}
+  if(!j.ok)throw new Error(j.error);
+  return j;
+}
+
+/* ================= เสียง ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,turn=0;
+function hush(){turn++;if(rec){const x=rec;rec=null;x.onresult=x.onend=x.onerror=null;try{x.abort()}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();const m=document.querySelector('.mic');if(m)m.classList.remove('live')}
+function speak(text,then){
+  hush();const my=turn;let done=false;
+  const go=()=>{if(!done&&my===turn){done=true;then&&then()}};
+  if(!talk||!window.speechSynthesis)return go();
+  const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';
+  const v=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang));if(v)u.voice=v;
+  u.onend=go;u.onerror=go;speechSynthesis.speak(u);
+  setTimeout(go,2500+text.length*130);
+}
+function listen(cb){
+  hush();const mic=document.querySelector('.mic'),hear=document.querySelector('.hear');
+  if(!SR){if(hear)hear.textContent='เบราว์เซอร์นี้ฟังเสียงไม่ได้ พิมพ์แทนได้ค่ะ';return}
+  const x=rec=new SR();x.lang='th-TH';x.interimResults=true;x.maxAlternatives=1;
+  let last='';
+  x.onresult=e=>{last=[...e.results].map(r=>r[0].transcript).join(' ');if(hear)hear.textContent=last};
+  x.onerror=e=>{if(hear)hear.textContent=e.error==='not-allowed'?'ยังไม่ได้อนุญาตไมโครโฟน':'แตะไมค์แล้วพูดได้เลย'};
+  x.onend=()=>{if(rec!==x)return;rec=null;mic&&mic.classList.remove('live');if(last)cb(last)};
+  try{x.start();mic&&mic.classList.add('live');if(hear)hear.textContent='กำลังฟัง…'}catch(e){rec=null;if(hear)hear.textContent='แตะไมค์แล้วพูดได้เลย'}
+}
+const MIC='<button class="mic" aria-label="พูดคำตอบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div class="hear" aria-live="polite">แตะไมค์แล้วพูดได้เลย</div>';
+
+/* ================= หน้าจอ ================= */
+function home(msg,good){
+  hush();
+  if(!KEY){app.innerHTML='<section class="panel"><h2 class="q">กรุณาเปิดจากลิงก์ส่วนตัว</h2><p>เปิดลิงก์เต็มที่บันทึกไว้หนึ่งครั้ง เครื่องนี้จะจำให้เอง</p></section>';return}
+  let d=null;try{d=JSON.parse(store.get('dmisDraft',sessionStorage))}catch(e){}
+  app.innerHTML=`<section class="panel">${msg?`<div class="msg ${good?'good':''}">${esc(msg)}</div>`:''}
+   <button class="btn" id="new">เริ่มลงข้อมูลรายใหม่</button>
+   ${d&&d.R&&d.R.id?'<button class="btn gold" id="cont">ทำรายที่ค้างไว้ต่อ</button>':''}
+   <button class="btn alt" id="list">รายการที่รอลง DMIS</button>
+   <label class="tog"><input type="checkbox" id="talk" ${talk?'checked':''}><span>อ่านคำถามและเปิดไมค์ให้เอง</span></label></section>
+   <section class="panel"><h2 style="font-size:21px;color:var(--green)">คำสั่งที่พูดได้</h2><small>ข้าม, ย้อนกลับ, ทวนคำถาม, หยุด</small></section>`;
+  app.querySelector('#new').onclick=()=>{R={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};pos=0;editing=false;ask()};
+  if(d&&d.R&&d.R.id)app.querySelector('#cont').onclick=()=>{R=d.R;pos=Math.min(d.pos,STEPS.length);editing=false;pos>=STEPS.length?review():ask()};
+  app.querySelector('#list').onclick=list;
+  app.querySelector('#talk').onchange=e=>talk=e.target.checked;
+}
+const live=()=>STEPS.filter(s=>!s.when||s.when(R));
+function move(d){do{pos+=d}while(STEPS[pos]&&STEPS[pos].when&&!STEPS[pos].when(R));}
+function next(){
+  if(editing){ /* แก้ค่าแล้วเกิดช่องบังคับใหม่ ต้องถามต่อ */
+    const need=STEPS.findIndex(s=>s.req&&(!s.when||s.when(R))&&!R[s.k]);
+    if(need>=0){pos=need;return ask()}
+    return review();
+  }
+  move(1);pos>=STEPS.length?review():ask();
+}
+function back(){if(editing)return review();if(pos===0)return home();move(-1);ask()}
+function ask(before){
+  hush();draft();
+  const st=STEPS[pos],a=live(),i=a.indexOf(st),cur=st.t==='bp'?(R[st.k]?R[st.k]+'/'+R[st.k2]:''):(R[st.k]||'');
+  const quick=st.t==='date'?`<div class="row"><button class="btn gold" data-v="วันนี้">วันนี้</button><button class="btn gold" data-v="เมื่อวาน">เมื่อวาน</button></div>`:'';
+  const input=st.t==='ch'?`<div class="opts ${st.two?'two':''}">${st.opts.map(o=>`<button class="opt ${o.v===cur?'on':''}" data-v="${o.v}">${esc(o.l)}</button>`).join('')}</div>`
+    :`<input class="in" value="${esc(cur)}" aria-label="${esc(st.l)}" autocomplete="off" inputmode="${st.t==='num'?'decimal':st.t==='pid'?'numeric':'text'}" placeholder="${{date:'วว/ดด/ปปปป',time:'08:30',bp:'130/80'}[st.t]||st.unit||''}">`;
+  app.innerHTML=`<section class="panel"><div class="bar"><i style="width:${Math.round(i/a.length*100)}%"></i></div>
+   <div class="sec">${esc(st.sec)}</div><h2 class="q">${esc(st.q)}</h2>${input}${quick}${MIC}<div class="msg" role="alert"></div>
+   <div class="row"><button class="btn alt" id="back">ย้อนกลับ</button>${st.req?'':'<button class="btn alt" id="skip">ข้าม</button>'}${st.t==='ch'?'':'<button class="btn" id="ok">ถัดไป</button>'}</div>
+   ${editing?'':'<button class="btn alt" id="stop">หยุดไว้ก่อน</button>'}</section>`;
+  const inp=app.querySelector('.in');
+  const take=(raw,voice)=>{
+    const r=check(st,raw);
+    if(r.err){if(inp&&r.keep)inp.value=r.keep;app.querySelector('.msg').textContent=r.err;if(voice)speak(r.err,()=>listen(heard));return}
+    Object.assign(R,r.set);
+    if(st.k==='epo_use'&&R.epo_use==='N'){R.epo_productid='';R.epo_amount=''}
+    if(st.k==='patient'&&R.patient==='OPD'){R.admit_date='';R.an=''}
+    if((st.k==='stime'||st.k==='etime')&&mins(R)>=240)R.remark_hour='';
+    said=voice?label(st,R):'';next();
+  };
+  const skip=()=>{if(st.req){const m='ข้อนี้ต้องกรอกค่ะ';app.querySelector('.msg').textContent=m;return speak(m,()=>listen(heard))}R[st.k]='';if(st.k2)R[st.k2]='';said='';next()};
+  const heard=t=>{
+    const c=t.replace(/\s/g,'').replace(/(ค่ะ|คะ|ครับ)$/,'');
+    if(/^(ข้าม|ข้ามไป|ข้ามเลย|ไม่มีข้อมูล)$/.test(c))return skip();
+    if(/^(ย้อนกลับ|ย้อน|กลับ|แก้|แก้ไข|ผิด)$/.test(c))return back();
+    if(/^(ทวน|ทวนคำถาม|ถามใหม่|อีกครั้ง|ซ้ำ)$/.test(c))return ask();
+    if(/^(หยุด|หยุดก่อน|พักก่อน)$/.test(c))return home('พักไว้แล้ว กดทำรายที่ค้างไว้ต่อได้',true);
+    if(inp)inp.value=t;
+    take(t,true);
+  };
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>take(b.dataset.v));
+  if(inp){app.querySelector('#ok').onclick=()=>take(inp.value);inp.onfocus=hush;inp.onkeydown=e=>{if(e.key==='Enter')take(inp.value)}}
+  app.querySelector('#back').onclick=back;
+  if(!st.req)app.querySelector('#skip').onclick=skip;
+  const s=app.querySelector('#stop');if(s)s.onclick=()=>home('พักไว้แล้ว กดทำรายที่ค้างไว้ต่อได้',true);
+  app.querySelector('.mic').onclick=()=>rec?hush():listen(heard);
+  scrollTo(0,0);
+  if(talk){const lead=said;said='';speak((lead?lead+' ':'')+st.q,()=>listen(heard))}
+}
+let said='';
+function review(){
+  hush();editing=true;pos=STEPS.length;draft();
+  const w=warnings(R);let sec='',h='';
+  live().forEach(st=>{if(st.sec!==sec){sec=st.sec;h+=`<tr><td class="sec" style="padding-top:14px">${esc(sec)}</td></tr>`}
+    const v=label(st,R);h+=`<tr><td><button data-i="${STEPS.indexOf(st)}"><span>${esc(st.l)}</span><b class="${v?'':'none'}">${v?esc(v):'ไม่ได้กรอก'}</b></button></td></tr>`});
+  app.innerHTML=`<section class="panel"><h2 class="q">ตรวจทานก่อนส่ง</h2>${w.length?`<div class="warn">${w.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+   <small>แตะบรรทัดที่ต้องการแก้</small><table class="sum">${h}</table><button class="btn" id="send">ส่งเข้ารายการรอ</button><div class="msg" role="alert"></div>${MIC}<button class="btn alt" id="home">กลับหน้าแรก</button></section>`;
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pos=+b.dataset.i;ask()});
+  const b=app.querySelector('#send');
+  const send=async()=>{
+    hush();b.disabled=true;b.textContent='กำลังส่ง…';
+    const o=Object.assign({},R,{edate:R.etime<=R.stime?nextDay(R.sdate):R.sdate});delete o.epo_use;
+    try{await api({action:'save',record:o});store.del('dmisDraft',sessionStorage);R={};const m='ส่งแล้ว เปิดหน้า DMIS ในคอมพิวเตอร์เพื่อกรอกและบันทึก';home(m,true);speak('ส่งแล้วค่ะ')}
+    catch(e){b.disabled=false;b.textContent='ส่งเข้ารายการรอ';app.querySelector('.msg').textContent=e.message}
+  };
+  const heard=t=>{if(/^(ส่ง|ส่งเลย|ส่งได้เลย|ตกลงส่ง)(ค่ะ|ครับ)?$/.test(t.replace(/\s/g,'')))send();else app.querySelector('.hear').textContent='พูดว่า ส่งเลย หรือแตะบรรทัดที่ต้องการแก้'};
+  b.onclick=send;app.querySelector('#home').onclick=()=>home();
+  app.querySelector('.mic').onclick=()=>rec?hush():listen(heard);
+  scrollTo(0,0);
+  if(talk)speak(w.length?'มีเรื่องที่ต้องดู '+w.length+' ข้อ '+w.join(' '):'ครบแล้ว ตรวจทานแล้วพูดว่า ส่งเลย',()=>listen(heard));
+}
+async function list(){
+  hush();app.innerHTML='<section class="panel">กำลังโหลด…</section>';
+  let rows;try{rows=(await api({action:'list'})).rows}catch(e){return home(e.message)}
+  app.innerHTML=`<section class="panel"><h2 class="q">รายการที่รอลง DMIS</h2>${rows.length?rows.map((r,i)=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b><br><small>บัตรลงท้าย ${esc(r.pid.slice(-4))}, ${esc(r.sdate)} เวลา ${esc(r.stime)} ถึง ${esc(r.etime)}</small><div class="row"><button class="btn alt" data-e="${i}">ดูและแก้ไข</button><button class="btn alt" data-x="${i}">ยกเลิก</button></div></div>`).join(''):'<p>ไม่มีรายการรอ</p>'}<div class="msg" role="alert"></div><button class="btn" id="home">กลับหน้าแรก</button></section>`;
+  app.querySelector('#home').onclick=()=>home();
+  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{R=Object.assign({},rows[b.dataset.e]);R.epo_use=R.epo_productid?'Y':'N';review()});
+  app.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';return}
+    b.disabled=true;try{await api({action:'cancel',id:rows[b.dataset.x].id});list()}catch(e){app.querySelector('.msg').textContent=e.message;b.disabled=false}});
+}
+home();
+</script>
+</body>
+</html>
