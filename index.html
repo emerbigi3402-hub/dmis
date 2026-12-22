@@ -30,7 +30,7 @@ button{cursor:pointer;touch-action:manipulation}
 .btn:disabled{opacity:.5}
 .row{display:flex;gap:10px}.row .btn{flex:1;padding:11px 6px}
 .panel h2{font-size:22px;color:var(--green);margin-bottom:12px}
-.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;min-height:50px;border:1.5px solid var(--gold);border-radius:10px;background:var(--paper);color:var(--green);font-weight:700}.tabs .on{background:var(--green);color:#fff}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;padding:4px 6px;font-size:17px;white-space:nowrap;min-height:50px;border:1.5px solid var(--gold);border-radius:10px;background:var(--paper);color:var(--green);font-weight:700}.tabs .on{background:var(--green);color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-items:end}.full{grid-column:1/-1}.fld[hidden]{display:none}
 label,.lb{display:block;font-weight:600;font-size:17px;line-height:1.4;margin-bottom:4px}label small{white-space:nowrap}.req{color:var(--red);font-style:normal}
 .in{width:100%;min-height:50px;font-size:19px;border:1.5px solid #cdb77b;border-radius:9px;background:#fff;padding:6px 11px}
@@ -41,9 +41,20 @@ label,.lb{display:block;font-weight:600;font-size:17px;line-height:1.4;margin-bo
 .total{margin-top:12px;font-weight:700;color:#80601a}.total:empty{display:none}
 .msg{color:var(--red);font-weight:700;margin:10px 0;text-align:center}.msg:empty{display:none}.good{color:#1c6b43}
 .warn{background:#fdeeea;border-left:4px solid var(--red);padding:10px 14px;border-radius:6px}
+.find{display:grid;gap:12px;align-items:end}.find .btn{margin:0}
+.recs{display:grid;gap:10px;margin-top:12px;align-items:start}
+.rec{border:1px solid var(--gold);border-radius:10px;background:#fff;min-width:0}.rec summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:12px 14px;cursor:pointer;list-style:none}.rec summary::-webkit-details-marker{display:none}.rec summary small{flex-basis:100%}
+.rec b{overflow-wrap:anywhere}.rec[open] summary{border-bottom:1px solid #eadfbe}.rec dl{margin:0;padding:6px 14px 12px}.rec dl div{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px solid #f3ebd3;font-size:16px}.rec dt{color:var(--soft)}.rec dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.st.w{color:#80601a}
 .st{white-space:nowrap;font-weight:700;color:#1c6b43}.st.x{color:var(--red)}
 .item{border-bottom:1px solid #eadfbe;padding:12px 0}.item .btn{min-height:46px;margin-top:8px}
 small{color:var(--soft);font-size:15px;font-weight:400}
+/* มือถือเล็ก */
+@media(max-width:359px){.grid{grid-template-columns:1fr}.panel{padding:22px 15px}.tabs{gap:5px}.tabs button{font-size:15px;padding:4px 2px}}
+/* แท็บเล็ต */
+@media(min-width:680px){.wrap{max-width:920px;padding:24px 22px 50px}.grid{grid-template-columns:repeat(4,1fr)}.bpf{grid-column:span 1}.find{grid-template-columns:1fr 190px 130px}.recs{grid-template-columns:1fr 1fr}.last .btn{max-width:420px;margin-left:auto;margin-right:auto}.top h1{font-size:34px}}
+/* คอมพิวเตอร์ */
+@media(min-width:1100px){.wrap{max-width:1320px}.cols{columns:2;column-gap:18px}.cols .panel{break-inside:avoid;display:inline-block;width:100%}.recs{grid-template-columns:repeat(3,1fr)}.tabs{max-width:620px;margin-left:auto;margin-right:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -234,8 +245,9 @@ async function api(o){
 /* ================= แบบฟอร์ม ================= */
 const FULL={pid:1,remark_hour:1};
 function fresh(){return{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),sdate:today(),spec_cond:'C',hd_mode:'C'}}
-function tabs(on){return`<nav class="tabs"><button class="${on?'':'on'}" id="tF">กรอกข้อมูล</button><button class="${on?'on':''}" id="tL">รายการที่รอ</button></nav>`}
-function bindTabs(){app.querySelector('#tF').onclick=()=>form();app.querySelector('#tL').onclick=list}
+let view=0;
+function tabs(on){view=on;return`<nav class="tabs">${['กรอกข้อมูล','รายการที่รอ','ฐานข้อมูล'].map((t,i)=>`<button class="${i===on?'on':''}" ${i===on?'aria-current="page"':''} id="t${i}">${t}</button>`).join('')}</nav>`}
+function bindTabs(){app.querySelector('#t0').onclick=()=>form();app.querySelector('#t1').onclick=list;app.querySelector('#t2').onclick=database}
 function field(st){
   const id='f_'+st.k,star=st.req?' <i class="req">*</i>':'',v=R[st.k]||'';let c;
   if(st.t==='ch'&&(st.k==='remark_hour'||st.k==='epo_productid'))
@@ -253,8 +265,8 @@ function field(st){
 function form(msg){
   const secs=[...new Set(STEPS.map(s=>s.sec))],edit=!!R.status;
   app.innerHTML=tabs(0)+(msg?`<div class="msg good" role="status">${esc(msg)}</div>`:'')+(edit?'<div class="msg good">กำลังแก้ไขรายการที่ส่งไปแล้ว</div>':'')
-   +secs.map(s=>`<section class="panel"><h2>${esc(s)}</h2><div class="grid">${STEPS.filter(x=>x.sec===s).map(field).join('')}</div>${s==='วันและเวลา'?'<div class="total"></div>':''}</section>`).join('')
-   +`<section class="panel"><div id="warn"></div><button class="btn" id="send">ส่งเข้ารายการรอ</button><div class="msg" id="err" role="alert"></div><button class="btn alt" id="clear">ล้างแบบฟอร์ม</button></section>`;
+   +'<div class="cols">'+secs.map(s=>`<section class="panel"><h2>${esc(s)}</h2><div class="grid">${STEPS.filter(x=>x.sec===s).map(field).join('')}</div>${s==='วันและเวลา'?'<div class="total"></div>':''}</section>`).join('')
+   +`</div><section class="panel last"><div id="warn"></div><button class="btn" id="send">ส่งเข้ารายการรอ</button><div class="msg" id="err" role="alert"></div><button class="btn alt" id="clear">ล้างแบบฟอร์ม</button></section>`;
   bindTabs();
   app.querySelectorAll('[data-k]').forEach(i=>{
     const st=STEPS.find(s=>s.k===i.dataset.k||s.k2===i.dataset.k);
@@ -309,14 +321,40 @@ async function send(){
 }
 async function list(){
   app.innerHTML=tabs(1)+'<section class="panel">กำลังโหลด…</section>';bindTabs();
-  let rows,ended=[],bad;try{const j=await api({action:'list'});rows=j.rows;ended=j.ended||[]}catch(e){bad=e.message}
-  if(!app.querySelector('#tL').classList.contains('on'))return;
-  app.innerHTML=tabs(1)+`<section class="panel"><h2>รายการที่รอลง DMIS</h2>${bad?`<div class="msg">${esc(bad)}</div>`:rows.length?rows.map((r,i)=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b><br><small>บัตรลงท้าย ${esc(r.pid.slice(-4))}, ${esc(r.sdate)} เวลา ${esc(r.stime)} ถึง ${esc(r.etime)}</small><div class="row"><button class="btn alt" data-e="${i}">ดูและแก้ไข</button><button class="btn alt" data-x="${i}">ยกเลิก</button></div></div>`).join(''):'<p>ไม่มีรายการรอ</p>'}<div class="msg" id="err" role="alert"></div></section>${bad?'':`<section class="panel"><h2>จบแล้วใน 7 วัน</h2>${ended.length?ended.map(r=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b> <span class="st ${r.status==='ยกเลิก'?'x':''}">${esc(r.status)}</span><br><small>บัตรลงท้าย ${esc(r.pid4)}, ฟอก ${esc(r.sdate)} เวลา ${esc(r.stime)}<br>ปรับสถานะ ${esc(r.at.slice(8,10)+'/'+r.at.slice(5,7)+'/'+(+r.at.slice(0,4)+543)+' เวลา '+r.at.slice(11,16))}</small></div>`).join(''):'<p>ยังไม่มีรายการ</p>'}</section>`}`;
+  let rows,bad;try{rows=(await api({action:'list'})).rows}catch(e){bad=e.message}
+  if(view!==1)return;
+  app.innerHTML=tabs(1)+`<section class="panel"><h2>รายการที่รอลง DMIS</h2>${bad?`<div class="msg">${esc(bad)}</div>`:rows.length?rows.map((r,i)=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b><br><small>บัตรลงท้าย ${esc(r.pid.slice(-4))}, ${esc(r.sdate)} เวลา ${esc(r.stime)} ถึง ${esc(r.etime)}</small><div class="row"><button class="btn alt" data-e="${i}">ดูและแก้ไข</button><button class="btn alt" data-x="${i}">ยกเลิก</button></div></div>`).join(''):'<p>ไม่มีรายการรอ</p>'}<div class="msg" id="err" role="alert"></div></section>`;
   bindTabs();
   app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{R=Object.assign({},rows[b.dataset.e]);R.epo_use=R.epo_productid?'Y':'N';form();scrollTo(0,0)});
   app.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';return}
     b.disabled=true;try{await api({action:'cancel',id:rows[b.dataset.x].id});list()}catch(e){app.querySelector('#err').textContent=e.message;b.disabled=false}});
+}
+/* ---------- ฐานข้อมูล ---------- */
+const TH=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+(+s.slice(0,4)+543)+' '+s.slice(11,16)+' น.':'';
+let Q={q:'',status:''};
+function database(){
+  app.innerHTML=tabs(2)+`<section class="panel"><h2>ฐานข้อมูล</h2><form class="find"><div><label for="dq">ค้นหา HN เลขบัตร AN หรือวันที่</label><input class="in" id="dq" type="search" autocomplete="off" placeholder="เช่น 12/2569 คือทั้งเดือน" value="${esc(Q.q)}"></div>
+   <div><label for="ds">สถานะ</label><select class="in" id="ds">${['','รอลง DMIS','ลง DMIS แล้ว','ยกเลิก'].map(x=>`<option value="${x}" ${x===Q.status?'selected':''}>${x||'ทั้งหมด'}</option>`).join('')}</select></div><button class="btn">ค้นหา</button></form>
+   <div class="total" id="cnt" aria-live="polite"></div><div class="recs" id="recs"></div><div class="msg" id="err" role="alert"></div><button class="btn alt" id="more" hidden>ดูเพิ่ม</button></section>`;
+  bindTabs();
+  const $=s=>app.querySelector(s);let n=0,turn=0;
+  const load=async first=>{
+    const my=++turn;if(first){n=0;$('#recs').innerHTML=''}
+    $('#cnt').textContent='กำลังโหลด…';$('#err').textContent='';$('#more').hidden=true;
+    let j;try{j=await api({action:'db',q:Q.q,status:Q.status,from:n})}catch(e){if(view===2&&my===turn){$('#cnt').textContent='';$('#err').textContent=e.message}return}
+    if(view!==2||my!==turn)return;
+    n+=j.rows.length;$('#cnt').textContent=j.total?`พบ ${j.total} รายการ แสดง ${n}`:'ไม่พบรายการ';
+    $('#recs').insertAdjacentHTML('beforeend',j.rows.map(card).join(''));$('#more').hidden=n>=j.total;
+  };
+  $('.find').onsubmit=e=>{e.preventDefault();Q={q:$('#dq').value.trim(),status:$('#ds').value};load(true)};
+  $('#ds').onchange=()=>{Q={q:$('#dq').value.trim(),status:$('#ds').value};load(true)};
+  $('#more').onclick=()=>load();load(true);
+}
+function card(r){
+  r=Object.assign({},r,{epo_use:r.epo_productid?'Y':'N'});
+  const lines=STEPS.filter(s=>!s.when||s.when(r)).map(s=>[s.l,label(s,r)]).concat([['ส่งจากแบบฟอร์ม',TH(r.created)],['ลง DMIS แล้ว',TH(r.done_at)]]).filter(x=>x[1]);
+  return`<details class="rec"><summary><b>HN ${esc(r.hn||'-')}</b><span class="st ${r.status==='ยกเลิก'?'x':r.status==='รอลง DMIS'?'w':''}">${esc(r.status)}</span><small>${esc(r.sdate)} <span class="nw">${esc(r.stime)}–${esc(r.etime)} น.</span></small></summary><dl>${lines.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl></details>`;
 }
 if(!KEY)app.innerHTML='<section class="panel"><h2>กรุณาเปิดจากลิงก์ส่วนตัว</h2><p>เปิดลิงก์เต็มที่บันทึกไว้หนึ่งครั้ง เครื่องนี้จะจำให้เอง</p></section>';
 else{try{R=JSON.parse(store.get('dmisForm',sessionStorage))||fresh()}catch(e){R=fresh()}if(!R.id)R=fresh();form()}
