@@ -1,18 +1,17 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>DMIS Voice</title>
+<title>บันทึกฟอกไต DMIS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Taviraj:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--cream:#fbf6e9;--paper:#fffdf6;--green:#1f4d3a;--deep:#14362a;--gold:#c9a24b;--pale:#ecdcae;--ink:#23392f;--soft:#5b6b62;--red:#a3261d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);background-image:radial-gradient(#c9a24b2b 1.2px,transparent 1.4px);background-size:26px 26px;color:var(--ink);font:400 18px/1.6 Sarabun,"Leelawadee UI",sans-serif;min-height:100vh}
-h1,h2,.q{font-family:Taviraj,Sarabun,serif;line-height:1.45;margin:0}
+h1,h2{font-family:Taviraj,Sarabun,serif;line-height:1.45;margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -30,32 +29,25 @@ button{cursor:pointer;touch-action:manipulation}
 .btn.gold{background:var(--pale);border-color:var(--gold);color:var(--deep)}
 .btn:disabled{opacity:.5}
 .row{display:flex;gap:10px}.row .btn{flex:1;padding:11px 6px}
-.sec{color:#80601a;font-weight:700;font-size:16px}
-.q{font-size:26px;color:var(--green);margin:2px 0 14px;text-wrap:balance}
-.bar{height:7px;background:#e6dcc0;border-radius:9px;overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
-.in{width:100%;min-height:62px;font-size:28px;text-align:center;border:2px solid var(--gold);border-radius:10px;background:#fff;padding:6px 10px}
-.opts{display:grid;gap:9px}.opts.two{grid-template-columns:1fr 1fr}
-.opt{min-height:54px;border:1.5px solid var(--gold);border-radius:10px;background:#fff;padding:9px 12px;font-weight:600;text-align:center}
+.panel h2{font-size:22px;color:var(--green);margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;min-height:50px;border:1.5px solid var(--gold);border-radius:10px;background:var(--paper);color:var(--green);font-weight:700}.tabs .on{background:var(--green);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-items:end}.full{grid-column:1/-1}.fld[hidden]{display:none}
+label,.lb{display:block;font-weight:600;font-size:17px;line-height:1.4;margin-bottom:4px}label small{white-space:nowrap}.req{color:var(--red);font-style:normal}
+.in{width:100%;min-height:50px;font-size:19px;border:1.5px solid #cdb77b;border-radius:9px;background:#fff;padding:6px 11px}
+.bp{display:flex;align-items:center;gap:5px}.bp .in{padding:6px 4px;text-align:center;min-width:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opt{min-height:46px;border:1.5px solid #cdb77b;border-radius:9px;background:#fff;padding:7px 15px;font-weight:600}
 .opt.on{background:var(--green);color:#fff;border-color:var(--green)}
-.mic{display:flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;border:4px double #f3dfa4;background:var(--green);margin:20px auto 6px;color:#fff}
-.mic svg{width:40px;height:40px}
-.mic.live{background:var(--red);animation:p 1.2s infinite}
-@keyframes p{0%{box-shadow:0 0 0 0 #a3261d88}100%{box-shadow:0 0 0 22px #a3261d00}}
-.hear{text-align:center;min-height:29px;color:var(--soft);font-size:17px}
-.msg{color:var(--red);font-weight:700;margin-top:10px;text-align:center}
-.good{color:#1c6b43}
-.sum{width:100%;border-collapse:collapse;font-size:17px}.sum td{padding:0;border-bottom:1px solid #eadfbe}
-.sum button{display:flex;justify-content:space-between;gap:14px;width:100%;background:none;border:0;padding:10px 2px;text-align:left}
-.sum b{text-align:right}.sum .none{color:#8a7a55;font-weight:400}
-.warn{background:#fdeeea;border-left:4px solid var(--red);padding:10px 14px;border-radius:6px;margin:12px 0}.warn div+div{margin-top:4px}
+.bad .in{border-color:var(--red);background:#fff5f3}.bad .opt{border-color:var(--red)}.fe{color:var(--red);font-size:16px;line-height:1.4}.fe:not(:empty){margin-top:4px}
+.total{margin-top:12px;font-weight:700;color:#80601a}.total:empty{display:none}
+.msg{color:var(--red);font-weight:700;margin:10px 0;text-align:center}.msg:empty{display:none}.good{color:#1c6b43}
+.warn{background:#fdeeea;border-left:4px solid var(--red);padding:10px 14px;border-radius:6px}
 .item{border-bottom:1px solid #eadfbe;padding:12px 0}.item .btn{min-height:46px;margin-top:8px}
-.tog{display:flex;align-items:center;gap:12px;margin-top:16px;font-weight:600}.tog input{width:24px;height:24px;accent-color:var(--green)}
-small{color:var(--soft);font-size:16px}
+small{color:var(--soft);font-size:15px;font-weight:400}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><h1>DMIS Voice</h1><p>ลงข้อมูลฟอกไตด้วยเสียง</p></header>
+<header class="top"><h1>บันทึกฟอกไต DMIS</h1><p>หน่วยไตเทียม</p></header>
 <div class="wrap" id="app"></div>
 <script>
 'use strict';
@@ -187,15 +179,15 @@ function check(st,raw){ /* คืน {set} หรือ {err} */
   if(!s)return{err:'ยังไม่ได้ใส่ข้อมูล'};
   if(st.t==='ch'){const o=st.opts.find(o=>o.v===s)||pickOpt(s,st.opts);return o?{set:{[st.k]:o.v}}:{err:'ไม่ตรงกับตัวเลือก ลองพูดใหม่ หรือกดเลือกค่ะ'}}
   if(st.t==='pid'){const v=toPid(s);return v.length===13?{set:{pid:v}}:{err:'ได้ '+v.length+' หลัก ต้องครบ 13 หลักค่ะ',keep:v}}
-  if(st.t==='code'){const v=norm(s).replace(/ทับ|slash/g,'/').replace(/ขีด/g,'-').replace(/[^\d\/\-a-z]/g,'').toUpperCase();return /\d/.test(v)&&v.length<=20?{set:{[st.k]:v}}:{err:'ไม่ได้ยินเป็นตัวเลขค่ะ'}}
-  if(st.t==='time'){const v=toTime(s);return v?{set:{[st.k]:v}}:{err:'ไม่เข้าใจเวลา ลองพูดเช่น แปดโมงครึ่ง'}}
-  if(st.t==='date'){const v=toDate(s);if(!v)return{err:'ไม่เข้าใจวันที่ ลองพูดเช่น วันนี้'};
+  if(st.t==='code'){const v=norm(s).replace(/ทับ|slash/g,'/').replace(/ขีด/g,'-').replace(/[^\d\/\-a-z]/g,'').toUpperCase();return /\d/.test(v)&&v.length<=20?{set:{[st.k]:v}}:{err:'กรุณากรอกเป็นตัวเลข'}}
+  if(st.t==='time'){const v=toTime(s);return v?{set:{[st.k]:v}}:{err:'ไม่เข้าใจเวลา พิมพ์เช่น 0830'}}
+  if(st.t==='date'){const v=toDate(s);if(!v)return{err:'ไม่เข้าใจวันที่ พิมพ์เช่น 22122569'};
     if(dkey(v)>dkey(today()))return{err:'วันที่ต้องไม่เกินวันนี้ค่ะ'};
     if(st.k==='admit_date'&&R.sdate&&dkey(v)>dkey(R.sdate))return{err:'Admit Date ต้องไม่หลังวันที่ฟอกค่ะ'};
     return{set:{[st.k]:v}}}
-  if(st.t==='bp'){const m=norm(s).match(/\d{2,3}/g);if(!m||m.length!==2)return{err:'ต้องมีสองค่า เช่น 130 80'};
+  if(st.t==='bp'){const m=norm(s).match(/\d{2,3}/g);if(!m||m.length!==2)return{err:'กรอกให้ครบทั้งตัวบนและตัวล่าง'};
     const a=+m[0],b=+m[1];return a>=40&&a<=300&&b>=20&&b<=200&&a>b?{set:{[st.k]:String(a),[st.k2]:String(b)}}:{err:'ค่าความดัน '+a+'/'+b+' ไม่น่าถูกต้องค่ะ'}}
-  const v=toNum(s);if(v===null)return{err:'ไม่ได้ยินเป็นตัวเลขค่ะ'};
+  const v=toNum(s);if(v===null)return{err:'กรุณากรอกเป็นตัวเลข'};
   if(+v<st.lo||+v>st.hi)return{err:v+' อยู่นอกช่วง '+st.lo+' ถึง '+st.hi+' '+st.unit};
   const dec=(v.split('.')[1]||'').length;
   if(dec>st.dec)return{err:st.dec?'ทศนิยมได้ไม่เกิน '+st.dec+' ตำแหน่งค่ะ':'ต้องเป็นจำนวนเต็มค่ะ'};
@@ -222,11 +214,11 @@ function warnings(r){
 
 /* ================= สถานะและการเชื่อมต่อ ================= */
 const app=document.getElementById('app');
-let R={},pos=0,editing=false,talk=true,seen=false;
+let R={};
 const store={get(k,s){try{return(s||localStorage).getItem(k)}catch(e){return null}},set(k,v,s){try{(s||localStorage).setItem(k,v)}catch(e){}},del(k,s){try{(s||localStorage).removeItem(k)}catch(e){}}};
 /* กุญแจมากับลิงก์ส่วนตัว (#k=...) แล้วจำไว้ในเครื่อง ไม่อยู่ในไฟล์นี้ */
 const KEY=(location.hash.match(/k=([0-9a-f]{32})/)||[])[1]||store.get('dmisKey')||'';if(KEY)store.set('dmisKey',KEY);
-const draft=()=>store.set('dmisDraft',JSON.stringify({R,pos}),sessionStorage);
+const draft=()=>store.set('dmisForm',JSON.stringify(R),sessionStorage);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function api(o){
   let t;
@@ -237,130 +229,95 @@ async function api(o){
   return j;
 }
 
-/* ================= เสียง ================= */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,turn=0;
-function hush(){turn++;if(rec){const x=rec;rec=null;x.onresult=x.onend=x.onerror=null;try{x.abort()}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();const m=document.querySelector('.mic');if(m)m.classList.remove('live')}
-function speak(text,then){
-  hush();const my=turn;let done=false;
-  const go=()=>{if(!done&&my===turn){done=true;then&&then()}};
-  if(!talk||!window.speechSynthesis)return go();
-  const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';
-  const v=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang));if(v)u.voice=v;
-  u.onend=go;u.onerror=go;speechSynthesis.speak(u);
-  setTimeout(go,2500+text.length*130);
-}
-function listen(cb){
-  hush();const mic=document.querySelector('.mic'),hear=document.querySelector('.hear');
-  if(!SR){if(hear)hear.textContent='เบราว์เซอร์นี้ฟังเสียงไม่ได้ พิมพ์แทนได้ค่ะ';return}
-  const x=rec=new SR();x.lang='th-TH';x.interimResults=true;x.maxAlternatives=1;
-  let last='';
-  x.onresult=e=>{last=[...e.results].map(r=>r[0].transcript).join(' ');if(hear)hear.textContent=last};
-  x.onerror=e=>{if(hear)hear.textContent=e.error==='not-allowed'?'ยังไม่ได้อนุญาตไมโครโฟน':'แตะไมค์แล้วพูดได้เลย'};
-  x.onend=()=>{if(rec!==x)return;rec=null;mic&&mic.classList.remove('live');if(last)cb(last)};
-  try{x.start();mic&&mic.classList.add('live');if(hear)hear.textContent='กำลังฟัง…'}catch(e){rec=null;if(hear)hear.textContent='แตะไมค์แล้วพูดได้เลย'}
-}
-const MIC='<button class="mic" aria-label="พูดคำตอบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div class="hear" aria-live="polite">แตะไมค์แล้วพูดได้เลย</div>';
-
-/* ================= หน้าจอ ================= */
-function home(msg,good){
-  hush();
-  if(!KEY){app.innerHTML='<section class="panel"><h2 class="q">กรุณาเปิดจากลิงก์ส่วนตัว</h2><p>เปิดลิงก์เต็มที่บันทึกไว้หนึ่งครั้ง เครื่องนี้จะจำให้เอง</p></section>';return}
-  let d=null;try{d=JSON.parse(store.get('dmisDraft',sessionStorage))}catch(e){}
-  app.innerHTML=`<section class="panel">${msg?`<div class="msg ${good?'good':''}">${esc(msg)}</div>`:''}
-   <button class="btn" id="new">เริ่มลงข้อมูลรายใหม่</button>
-   ${d&&d.R&&d.R.id?'<button class="btn gold" id="cont">ทำรายที่ค้างไว้ต่อ</button>':''}
-   <button class="btn alt" id="list">รายการที่รอลง DMIS</button>
-   <label class="tog"><input type="checkbox" id="talk" ${talk?'checked':''}><span>อ่านคำถามและเปิดไมค์ให้เอง</span></label></section>
-   <section class="panel"><h2 style="font-size:21px;color:var(--green)">คำสั่งที่พูดได้</h2><small>ข้าม, ย้อนกลับ, ทวนคำถาม, หยุด</small></section>`;
-  app.querySelector('#new').onclick=()=>{R={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};pos=0;editing=false;ask()};
-  if(d&&d.R&&d.R.id)app.querySelector('#cont').onclick=()=>{R=d.R;pos=Math.min(d.pos,STEPS.length);editing=false;pos>=STEPS.length?review():ask()};
-  app.querySelector('#list').onclick=list;
-  app.querySelector('#talk').onchange=e=>talk=e.target.checked;
-}
-const live=()=>STEPS.filter(s=>!s.when||s.when(R));
-function move(d){do{pos+=d}while(STEPS[pos]&&STEPS[pos].when&&!STEPS[pos].when(R));}
-function next(){
-  if(editing){ /* แก้ค่าแล้วเกิดช่องบังคับใหม่ ต้องถามต่อ */
-    const need=STEPS.findIndex(s=>s.req&&(!s.when||s.when(R))&&!R[s.k]);
-    if(need>=0){pos=need;return ask()}
-    return review();
+/* ================= แบบฟอร์ม ================= */
+const FULL={pid:1,remark_hour:1};
+function fresh(){return{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),sdate:today(),spec_cond:'C',hd_mode:'C'}}
+function tabs(on){return`<nav class="tabs"><button class="${on?'':'on'}" id="tF">กรอกข้อมูล</button><button class="${on?'on':''}" id="tL">รายการที่รอ</button></nav>`}
+function bindTabs(){app.querySelector('#tF').onclick=()=>form();app.querySelector('#tL').onclick=list}
+function field(st){
+  const id='f_'+st.k,star=st.req?' <i class="req">*</i>':'',v=R[st.k]||'';let c;
+  if(st.t==='ch'&&(st.k==='remark_hour'||st.k==='epo_productid'))
+    c=`<label for="${id}">${esc(st.l)}${star}</label><select class="in" id="${id}" data-k="${st.k}"><option value="">เลือก</option>${st.opts.map(o=>`<option value="${o.v}" ${o.v===v?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`;
+  else if(st.t==='ch')
+    c=`<div class="lb" id="${id}">${esc(st.l)}${star}</div><div class="opts" role="group" aria-labelledby="${id}">${st.opts.map(o=>`<button type="button" class="opt ${o.v===v?'on':''}" aria-pressed="${o.v===v}" data-c="${st.k}" data-v="${o.v}">${esc(o.l)}</button>`).join('')}</div>`;
+  else if(st.t==='bp')
+    c=`<label for="${id}">${esc(st.l)} <small>${st.unit}</small></label><div class="bp"><input class="in" id="${id}" data-k="${st.k}" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(v)}" aria-label="${esc(st.l)} ตัวบน"><span>/</span><input class="in" data-k="${st.k2}" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(R[st.k2]||'')}" aria-label="${esc(st.l)} ตัวล่าง"></div>`;
+  else{
+    const mode=st.t==='num'?(st.dec?'decimal':'numeric'):st.t==='code'?'text':'numeric',ph={date:'วว/ดด/ปปปป',time:'0830',pid:'13 หลัก'}[st.t]||'';
+    c=`<label for="${id}">${esc(st.l)}${st.unit?` <small>${st.unit}</small>`:''}${star}</label><input class="in" id="${id}" data-k="${st.k}" inputmode="${mode}" autocomplete="off" placeholder="${ph}" ${st.t==='pid'?'maxlength="17"':''} value="${esc(v)}">`;
   }
-  move(1);pos>=STEPS.length?review():ask();
+  return`<div class="fld ${FULL[st.k]||(st.t==='ch')?'full':''}" data-f="${st.k}">${c}<div class="fe" role="alert"></div></div>`;
 }
-function back(){if(editing)return review();if(pos===0)return home();move(-1);ask()}
-function ask(before){
-  hush();draft();
-  const st=STEPS[pos],a=live(),i=a.indexOf(st),cur=st.t==='bp'?(R[st.k]?R[st.k]+'/'+R[st.k2]:''):(R[st.k]||'');
-  const quick=st.t==='date'?`<div class="row"><button class="btn gold" data-v="วันนี้">วันนี้</button><button class="btn gold" data-v="เมื่อวาน">เมื่อวาน</button></div>`:'';
-  const input=st.t==='ch'?`<div class="opts ${st.two?'two':''}">${st.opts.map(o=>`<button class="opt ${o.v===cur?'on':''}" data-v="${o.v}">${esc(o.l)}</button>`).join('')}</div>`
-    :`<input class="in" value="${esc(cur)}" aria-label="${esc(st.l)}" autocomplete="off" inputmode="${st.t==='num'?'decimal':st.t==='pid'?'numeric':'text'}" placeholder="${{date:'วว/ดด/ปปปป',time:'08:30',bp:'130/80'}[st.t]||st.unit||''}">`;
-  app.innerHTML=`<section class="panel"><div class="bar"><i style="width:${Math.round(i/a.length*100)}%"></i></div>
-   <div class="sec">${esc(st.sec)}</div><h2 class="q">${esc(st.q)}</h2>${input}${quick}${MIC}<div class="msg" role="alert"></div>
-   <div class="row"><button class="btn alt" id="back">ย้อนกลับ</button>${st.req?'':'<button class="btn alt" id="skip">ข้าม</button>'}${st.t==='ch'?'':'<button class="btn" id="ok">ถัดไป</button>'}</div>
-   ${editing?'':'<button class="btn alt" id="stop">หยุดไว้ก่อน</button>'}</section>`;
-  const inp=app.querySelector('.in');
-  const take=(raw,voice)=>{
-    const r=check(st,raw);
-    if(r.err){if(inp&&r.keep)inp.value=r.keep;app.querySelector('.msg').textContent=r.err;if(voice)speak(r.err,()=>listen(heard));return}
-    Object.assign(R,r.set);
-    if(st.k==='epo_use'&&R.epo_use==='N'){R.epo_productid='';R.epo_amount=''}
-    if(st.k==='patient'&&R.patient==='OPD'){R.admit_date='';R.an=''}
-    if((st.k==='stime'||st.k==='etime')&&mins(R)>=240)R.remark_hour='';
-    said=voice?label(st,R):'';next();
-  };
-  const skip=()=>{if(st.req){const m='ข้อนี้ต้องกรอกค่ะ';app.querySelector('.msg').textContent=m;return speak(m,()=>listen(heard))}R[st.k]='';if(st.k2)R[st.k2]='';said='';next()};
-  const heard=t=>{
-    const c=t.replace(/\s/g,'').replace(/(ค่ะ|คะ|ครับ)$/,'');
-    if(/^(ข้าม|ข้ามไป|ข้ามเลย|ไม่มีข้อมูล)$/.test(c))return skip();
-    if(/^(ย้อนกลับ|ย้อน|กลับ|แก้|แก้ไข|ผิด)$/.test(c))return back();
-    if(/^(ทวน|ทวนคำถาม|ถามใหม่|อีกครั้ง|ซ้ำ)$/.test(c))return ask();
-    if(/^(หยุด|หยุดก่อน|พักก่อน)$/.test(c))return home('พักไว้แล้ว กดทำรายที่ค้างไว้ต่อได้',true);
-    if(inp)inp.value=t;
-    take(t,true);
-  };
-  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>take(b.dataset.v));
-  if(inp){app.querySelector('#ok').onclick=()=>take(inp.value);inp.onfocus=hush;inp.onkeydown=e=>{if(e.key==='Enter')take(inp.value)}}
-  app.querySelector('#back').onclick=back;
-  if(!st.req)app.querySelector('#skip').onclick=skip;
-  const s=app.querySelector('#stop');if(s)s.onclick=()=>home('พักไว้แล้ว กดทำรายที่ค้างไว้ต่อได้',true);
-  app.querySelector('.mic').onclick=()=>rec?hush():listen(heard);
-  scrollTo(0,0);
-  if(talk){const lead=said;said='';speak((lead?lead+' ':'')+st.q,()=>listen(heard))}
+function form(msg){
+  const secs=[...new Set(STEPS.map(s=>s.sec))],edit=!!R.status;
+  app.innerHTML=tabs(0)+(msg?`<div class="msg good" role="status">${esc(msg)}</div>`:'')+(edit?'<div class="msg good">กำลังแก้ไขรายการที่ส่งไปแล้ว</div>':'')
+   +secs.map(s=>`<section class="panel"><h2>${esc(s)}</h2><div class="grid">${STEPS.filter(x=>x.sec===s).map(field).join('')}</div>${s==='วันและเวลา'?'<div class="total"></div>':''}</section>`).join('')
+   +`<section class="panel"><div id="warn"></div><button class="btn" id="send">ส่งเข้ารายการรอ</button><div class="msg" id="err" role="alert"></div><button class="btn alt" id="clear">ล้างแบบฟอร์ม</button></section>`;
+  bindTabs();
+  app.querySelectorAll('[data-k]').forEach(i=>{
+    const st=STEPS.find(s=>s.k===i.dataset.k||s.k2===i.dataset.k);
+    i.oninput=()=>{R[i.dataset.k]=i.value;changed()};
+    i.onchange=()=>{
+      R[i.dataset.k]=i.value;
+      if(st.t==='bp'){if(R[st.k]&&R[st.k2]||!R[st.k]&&!R[st.k2])mark(st,test(st).err)}
+      else{const r=test(st);if(r.set){R[st.k]=r.set[st.k];i.value=R[st.k]}mark(st,i.value?r.err:'')}
+      changed();
+    };
+  });
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.c;R[k]=R[k]===b.dataset.v?'':b.dataset.v;
+    app.querySelectorAll(`[data-c="${k}"]`).forEach(x=>{const on=x.dataset.v===R[k];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    mark(STEPS.find(s=>s.k===k),'');changed();
+  });
+  app.querySelector('#send').onclick=send;
+  app.querySelector('#clear').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อล้างทั้งหมด';return}R=fresh();draft();form();scrollTo(0,0)};
+  changed();
 }
-let said='';
-function review(){
-  hush();editing=true;pos=STEPS.length;draft();
-  const w=warnings(R);let sec='',h='';
-  live().forEach(st=>{if(st.sec!==sec){sec=st.sec;h+=`<tr><td class="sec" style="padding-top:14px">${esc(sec)}</td></tr>`}
-    const v=label(st,R);h+=`<tr><td><button data-i="${STEPS.indexOf(st)}"><span>${esc(st.l)}</span><b class="${v?'':'none'}">${v?esc(v):'ไม่ได้กรอก'}</b></button></td></tr>`});
-  app.innerHTML=`<section class="panel"><h2 class="q">ตรวจทานก่อนส่ง</h2>${w.length?`<div class="warn">${w.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
-   <small>แตะบรรทัดที่ต้องการแก้</small><table class="sum">${h}</table><button class="btn" id="send">ส่งเข้ารายการรอ</button><div class="msg" role="alert"></div>${MIC}<button class="btn alt" id="home">กลับหน้าแรก</button></section>`;
-  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pos=+b.dataset.i;ask()});
-  const b=app.querySelector('#send');
-  const send=async()=>{
-    hush();b.disabled=true;b.textContent='กำลังส่ง…';
-    const o=Object.assign({},R,{edate:R.etime<=R.stime?nextDay(R.sdate):R.sdate});delete o.epo_use;
-    try{await api({action:'save',record:o});store.del('dmisDraft',sessionStorage);R={};const m='ส่งแล้ว เปิดหน้า DMIS ในคอมพิวเตอร์เพื่อกรอกและบันทึก';home(m,true);speak('ส่งแล้วค่ะ')}
-    catch(e){b.disabled=false;b.textContent='ส่งเข้ารายการรอ';app.querySelector('.msg').textContent=e.message}
-  };
-  const heard=t=>{if(/^(ส่ง|ส่งเลย|ส่งได้เลย|ตกลงส่ง)(ค่ะ|ครับ)?$/.test(t.replace(/\s/g,'')))send();else app.querySelector('.hear').textContent='พูดว่า ส่งเลย หรือแตะบรรทัดที่ต้องการแก้'};
-  b.onclick=send;app.querySelector('#home').onclick=()=>home();
-  app.querySelector('.mic').onclick=()=>rec?hush():listen(heard);
-  scrollTo(0,0);
-  if(talk)speak(w.length?'มีเรื่องที่ต้องดู '+w.length+' ข้อ '+w.join(' '):'ครบแล้ว ตรวจทานแล้วพูดว่า ส่งเลย',()=>listen(heard));
+function test(st){ /* ว่าง = ผ่าน ยกเว้นช่องบังคับ */
+  const raw=st.t==='bp'?((R[st.k]||'')+' '+(R[st.k2]||'')).trim():String(R[st.k]||'').trim();
+  if(!raw)return st.req?{err:'กรุณากรอกช่องนี้'}:{set:{}};
+  return check(st,raw);
+}
+function mark(st,err){const f=app.querySelector(`[data-f="${st.k}"]`);f.classList.toggle('bad',!!err);f.querySelector('.fe').textContent=err||''}
+let sure=false;
+function changed(){
+  sure=false;draft();
+  const ok=/^\d{2}:\d{2}$/;const m=ok.test(R.stime||'')&&ok.test(R.etime||'')?mins(R):null;
+  STEPS.forEach(st=>{if(st.when){const f=app.querySelector(`[data-f="${st.k}"]`);f.hidden=st.k==='remark_hour'?!(m!==null&&m<240):!st.when(R)}});
+  app.querySelector('.total').textContent=m===null?'':'รวมเวลา '+Math.floor(m/60)+' ชั่วโมง '+m%60+' นาที'+(R.etime<=R.stime?' (สิ้นสุดวันถัดไป)':'');
+  app.querySelector('#warn').innerHTML='';app.querySelector('#send').textContent='ส่งเข้ารายการรอ';
+}
+async function send(){
+  const b=app.querySelector('#send'),er=app.querySelector('#err'),o={id:R.id};let first=null;er.textContent='';
+  STEPS.forEach(st=>{
+    if(st.when&&!st.when(R)){mark(st,'');return}
+    const r=test(st);mark(st,r.err);
+    if(r.err)first=first||st;else Object.assign(o,r.set);
+  });
+  if(first){er.textContent='ยังมีช่องที่ต้องแก้ ดูช่องที่มีกรอบแดง';const f=app.querySelector(`[data-f="${first.k}"]`);f.scrollIntoView({block:'center'});const i=f.querySelector('input,select,button');if(i)i.focus({preventScroll:true});return}
+  const w=warnings(o);
+  if(w.length&&!sure){
+    sure=true;app.querySelector('#warn').innerHTML=`<div class="warn"><b>กรุณาตรวจอีกครั้ง</b>${w.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`;
+    b.textContent='ตรวจแล้ว ยืนยันส่ง';return;
+  }
+  o.edate=o.etime<=o.stime?nextDay(o.sdate):o.sdate;delete o.epo_use;
+  b.disabled=true;b.textContent='กำลังส่ง…';
+  try{await api({action:'save',record:o});R=fresh();draft();form('ส่งแล้ว เปิดหน้า DMIS ในคอมพิวเตอร์เพื่อดึงข้อมูลไปกรอก');scrollTo(0,0)}
+  catch(e){b.disabled=false;b.textContent='ส่งเข้ารายการรอ';er.textContent=e.message}
 }
 async function list(){
-  hush();app.innerHTML='<section class="panel">กำลังโหลด…</section>';
-  let rows;try{rows=(await api({action:'list'})).rows}catch(e){return home(e.message)}
-  app.innerHTML=`<section class="panel"><h2 class="q">รายการที่รอลง DMIS</h2>${rows.length?rows.map((r,i)=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b><br><small>บัตรลงท้าย ${esc(r.pid.slice(-4))}, ${esc(r.sdate)} เวลา ${esc(r.stime)} ถึง ${esc(r.etime)}</small><div class="row"><button class="btn alt" data-e="${i}">ดูและแก้ไข</button><button class="btn alt" data-x="${i}">ยกเลิก</button></div></div>`).join(''):'<p>ไม่มีรายการรอ</p>'}<div class="msg" role="alert"></div><button class="btn" id="home">กลับหน้าแรก</button></section>`;
-  app.querySelector('#home').onclick=()=>home();
-  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{R=Object.assign({},rows[b.dataset.e]);R.epo_use=R.epo_productid?'Y':'N';review()});
+  app.innerHTML=tabs(1)+'<section class="panel">กำลังโหลด…</section>';bindTabs();
+  let rows,bad;try{rows=(await api({action:'list'})).rows}catch(e){bad=e.message}
+  if(!app.querySelector('#tL').classList.contains('on'))return;
+  app.innerHTML=tabs(1)+`<section class="panel"><h2>รายการที่รอลง DMIS</h2>${bad?`<div class="msg">${esc(bad)}</div>`:rows.length?rows.map((r,i)=>`<div class="item"><b>HN ${esc(r.hn||'-')}</b><br><small>บัตรลงท้าย ${esc(r.pid.slice(-4))}, ${esc(r.sdate)} เวลา ${esc(r.stime)} ถึง ${esc(r.etime)}</small><div class="row"><button class="btn alt" data-e="${i}">ดูและแก้ไข</button><button class="btn alt" data-x="${i}">ยกเลิก</button></div></div>`).join(''):'<p>ไม่มีรายการรอ</p>'}<div class="msg" id="err" role="alert"></div></section>`;
+  bindTabs();
+  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{R=Object.assign({},rows[b.dataset.e]);R.epo_use=R.epo_productid?'Y':'N';form();scrollTo(0,0)});
   app.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';return}
-    b.disabled=true;try{await api({action:'cancel',id:rows[b.dataset.x].id});list()}catch(e){app.querySelector('.msg').textContent=e.message;b.disabled=false}});
+    b.disabled=true;try{await api({action:'cancel',id:rows[b.dataset.x].id});list()}catch(e){app.querySelector('#err').textContent=e.message;b.disabled=false}});
 }
-home();
+if(!KEY)app.innerHTML='<section class="panel"><h2>กรุณาเปิดจากลิงก์ส่วนตัว</h2><p>เปิดลิงก์เต็มที่บันทึกไว้หนึ่งครั้ง เครื่องนี้จะจำให้เอง</p></section>';
+else{try{R=JSON.parse(store.get('dmisForm',sessionStorage))||fresh()}catch(e){R=fresh()}if(!R.id)R=fresh();form()}
 </script>
 </body>
 </html>
